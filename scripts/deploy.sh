@@ -330,7 +330,7 @@ if sudo nginx -t; then
 
         # Deploy System Files
         echo "Installing system files..."
-        for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound"; do
+        for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/draupnir"; do
             # Skip conduwuit directories on prod
             if [ "$ENV" = "prod" ] && [[ "$DIR" == *"conduwuit"* || "$DIR" == *"continuwuity"* ]]; then
                 continue
