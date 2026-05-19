@@ -393,7 +393,10 @@ if sudo nginx -t; then
         sudo systemctl enable --now nutra-stats.timer || true
         sudo systemctl enable --now mtxclient-cinny-update.timer || true
         sudo systemctl enable --now mtxclient-element-update.timer || true
-        sudo systemctl enable --now gitea-mirror.service || true
+        # gitea-mirror only runs on prod
+        if [ "$ENV" = "prod" ]; then
+            sudo systemctl enable --now gitea-mirror.service || true
+        fi
 
         # Deploy Nutra Env
         if [ -f "$REPO_ROOT/etc/nutra.env" ]; then
@@ -424,11 +427,13 @@ if sudo nginx -t; then
         fi
 
         # Ensure Flask is installed
-        which flask || exit 1
-
-        echo "Restarting Nutra API service..."
-        sudo systemctl enable nutra-api.service
-        sudo systemctl restart nutra-api.service
+        if ! which flask >/dev/null 2>&1; then
+            echo "Warning: Flask not found — skipping Nutra API deploy."
+        else
+            echo "Restarting Nutra API service..."
+            sudo systemctl enable nutra-api.service
+            sudo systemctl restart nutra-api.service
+        fi
     fi
 
     # Show deployed config files
