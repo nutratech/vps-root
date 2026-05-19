@@ -57,7 +57,7 @@ tar -xzf "$TMP_DIR/draupnir.tar.gz" --strip-components=1 -C "$STAGING_DIR"
 # Install dependencies and build
 echo "Checking for yarn..."
 if ! command -v yarn &>/dev/null; then
-    echo "yarn not found — installing via npm..."
+    echo "yarn not found, installing via npm..."
     npm install -g yarn
 fi
 echo "Installing dependencies..."

@@ -28,7 +28,7 @@ repos:
     rev: v1.44.0
     hooks:
       - id: typos
-        exclude: '(^opt/stalwart/etc/config\.toml$|^etc/postfix/postfix-script$)'
+        exclude: '(^opt/stalwart/etc/config\.toml$|^etc/postfix/postfix-script$|^etc/nutra\.env$)'
 
       - id: typos
         name: commit-msg-typos
