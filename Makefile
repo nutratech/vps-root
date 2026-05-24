@@ -177,6 +177,17 @@ certbot/expand: ##H @Remote Consolidate SSL certs (Fixes split certs)
 		-d cinny.nutra.tk \
 		--expand && sudo systemctl reload nginx"
 
+.PHONY: certbot/expand-nightly
+certbot/expand-nightly: ##H @Remote Consolidate nightly SSL certs
+	@echo "Expanding nightly certificate to cover all subdomains..."
+	ssh -t $(VPS) "sudo certbot certonly --nginx --cert-name nightly.nutra.tk \
+		-d nightly.nutra.tk \
+		-d mdev.nutra.tk \
+		-d minimat.nutra.tk \
+		-d www.nightly.nutra.tk \
+		-d cinny.mdev.nutra.tk \
+		--expand && sudo systemctl reload nginx"
+
 
 # ----------------- Secure Tunnels -----------------
 
