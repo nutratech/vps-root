@@ -40,16 +40,14 @@
         "servers": [
             "nutra.tk",
             "continuwuity.org",
-            "envs.net",
-            "gitter.im",
-            "kde.org",
             "libera.chat",
             "matrix.org",
             "monero.social",
             "mozilla.org",
             "neko.dev",
             "tchncs.de",
-            "unredacted.org"
+            "unredacted.org",
+            "worldethicaldataforum.org"
         ]
     },
     "hashRouter": {
