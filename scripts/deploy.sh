@@ -405,6 +405,13 @@ if sudo nginx -t; then
             sudo chmod 600 /etc/nutra.env
         fi
 
+        # Deploy sysctl.conf
+        if [ -f "$REPO_ROOT/etc/sysctl.conf" ]; then
+            echo "Deploying sysctl.conf..."
+            sudo cp "$REPO_ROOT/etc/sysctl.conf" /etc/sysctl.conf
+            sudo sysctl -p || echo "Warning: Failed to apply sysctl settings."
+        fi
+
         # Deploy Gitea Mirror Env
         if [ -f "$REPO_ROOT/etc/gitea-mirror.env" ]; then
             echo "Deploying gitea-mirror.env..."
