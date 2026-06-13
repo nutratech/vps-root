@@ -16,7 +16,7 @@ etc/gitea/app.ini filter=git-crypt diff=git-crypt
 opt/stalwart/etc/config.toml filter=git-crypt diff=git-crypt
 etc/conduwuit/conduwuit.toml filter=git-crypt diff=git-crypt
 etc/draupnir/production.yaml filter=git-crypt diff=git-crypt
+etc/livekit/** filter=git-crypt diff=git-crypt
 etc/turnserver.conf filter=git-crypt diff=git-crypt
 etc/conduwuit/conduwuit-mini.toml filter=git-crypt diff=git-crypt
 etc/conduwuit/conduwuit-nightly.toml filter=git-crypt diff=git-crypt
-etc/livekit/** filter=git-crypt diff=git-crypt
