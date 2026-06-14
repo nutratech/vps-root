@@ -9,3 +9,6 @@
 
 scripts/homepage.html
 scripts/gitweb-simplefrontend/services.html
+
+# bulky files
+*.har
