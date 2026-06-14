@@ -380,6 +380,20 @@ if sudo nginx -t; then
                     sudo systemctl restart unbound || echo "Warning: Failed to restart unbound"
                 fi
                 if [ "$DIR" == "etc/livekit" ]; then
+                    echo "Ensuring livekit user exists..."
+                    sudo id -u livekit &>/dev/null || sudo useradd -r -s /usr/sbin/nologin livekit
+
+                    echo "Ensuring LiveKit binaries are installed..."
+                    if [ ! -f /usr/local/bin/livekit-server ]; then
+                        echo "Downloading livekit-server..."
+                        curl -sSL https://get.livekit.io | sudo bash
+                    fi
+                    if [ ! -f /usr/local/bin/lk-jwt-service ]; then
+                        echo "Downloading lk-jwt-service..."
+                        sudo wget -qO /usr/local/bin/lk-jwt-service https://github.com/element-hq/lk-jwt-service/releases/latest/download/lk-jwt-service_linux_amd64
+                        sudo chmod +x /usr/local/bin/lk-jwt-service
+                    fi
+
                     echo "Restarting livekit services..."
                     sudo systemctl restart livekit lk-jwt-service || echo "Warning: Failed to restart livekit services"
                 fi
