@@ -1,0 +1,9 @@
+[files]
+extend-exclude = ["conduwuit*.toml", "*.diff"]
+
+[default]
+
+extend-ignore-re = [
+]
+
+[default.extend-words]

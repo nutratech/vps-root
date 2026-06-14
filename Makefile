@@ -109,6 +109,7 @@ endif
 		etc/gitea \
 		var/lib/gitea/custom \
 		etc/unbound \
+		etc/livekit \
 		$(EXTRA_STAGE_CONFIGS) \
 		scripts/gitweb-simplefrontend \
 		scripts/*.sh \
