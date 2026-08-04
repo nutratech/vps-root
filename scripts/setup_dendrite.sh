@@ -31,17 +31,17 @@ else
     echo "PostgreSQL user dendrite already exists."
 fi
 
-# Download Binary
-echo "Downloading latest dendrite binary..."
-LATEST_TAG=$(curl -s "https://api.github.com/repos/element-hq/dendrite/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-if [ -z "$LATEST_TAG" ]; then
-    echo "Failed to fetch latest Dendrite version from GitHub."
-    exit 1
-fi
-echo "Latest version: $LATEST_TAG"
-wget "https://github.com/element-hq/dendrite/releases/download/$LATEST_TAG/dendrite-linux-amd64" -O dendrite
+# Build Binary from Source
+echo "Building Dendrite from source..."
+cd /tmp
+rm -rf dendrite-src
+git clone https://github.com/element-hq/dendrite.git dendrite-src
+cd dendrite-src
+go build -o dendrite ./cmd/dendrite
 sudo mv dendrite /usr/local/bin/dendrite
 sudo chmod +x /usr/local/bin/dendrite
+cd /tmp
+rm -rf dendrite-src
 
 # Generate keys if they don't exist
 if [ ! -f /etc/dendrite/matrix_key.pem ]; then
