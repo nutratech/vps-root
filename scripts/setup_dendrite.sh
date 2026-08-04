@@ -3,12 +3,7 @@ set -e
 
 echo "Setting up Dendrite..."
 
-# Setup System User & Copy Pre-compiled Binary from Staging
-echo "Installing pre-compiled binary from staging..."
-sudo cp /home/gg/.nginx-ops/staging/bin/dendrite /usr/local/bin/dendrite
-sudo cp /home/gg/.nginx-ops/staging/bin/dendrite-create-account /usr/local/bin/dendrite-create-account
-sudo cp /home/gg/.nginx-ops/staging/bin/dendrite-generate-keys /usr/local/bin/dendrite-generate-keys
-sudo chmod +x /usr/local/bin/dendrite /usr/local/bin/dendrite-create-account /usr/local/bin/dendrite-generate-keys
+# Binaries are already installed in /usr/local/bin
 
 if ! id "dendrite" &>/dev/null; then
     echo "Creating dendrite user..."
