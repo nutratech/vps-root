@@ -83,9 +83,11 @@ ifeq ($(ENV),prod)
 EXTRA_STAGE_CONFIGS =
 else ifeq ($(ENV),nightly)
 EXTRA_STAGE_CONFIGS = etc/conduwuit/conduwuit-nightly.toml etc/conduwuit/conduwuit-mini.toml \
-                      $(wildcard etc/draupnir/*.yaml)
+                      $(wildcard etc/draupnir/*.yaml) \
+                      $(wildcard etc/dendrite/*.yaml)
 else
-EXTRA_STAGE_CONFIGS = etc/conduwuit/*.toml etc/matrix-conduit/*.toml opt/stalwart/etc/*.toml
+EXTRA_STAGE_CONFIGS = etc/conduwuit/*.toml etc/matrix-conduit/*.toml opt/stalwart/etc/*.toml \
+                      $(wildcard etc/dendrite/*.yaml)
 endif
 
 .PHONY: stage/vps

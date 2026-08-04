@@ -71,7 +71,7 @@ show_diff() {
 
     # Diff configurations recursively
     echo "Checking configuration files..."
-    for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/livekit"; do
+    for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/livekit" "etc/dendrite"; do
         if [ -d "$REPO_ROOT/$DIR" ]; then
             find "$REPO_ROOT/$DIR" -type f | while read -r FILE; do
                 REL_PATH="${FILE#$REPO_ROOT/$DIR/}"
@@ -330,7 +330,7 @@ if sudo nginx -t; then
 
         # Deploy System Files
         echo "Installing system files..."
-        for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/draupnir" "etc/livekit"; do
+        for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/draupnir" "etc/livekit" "etc/dendrite"; do
             # Skip conduwuit directories on prod
             if [ "$ENV" = "prod" ] && [[ "$DIR" == *"conduwuit"* || "$DIR" == *"continuwuity"* ]]; then
                 continue
