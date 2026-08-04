@@ -3,6 +3,15 @@ set -e
 
 echo "Setting up Dendrite..."
 
+# Extract Pre-compiled Binary from Official Docker Image
+echo "Extracting pre-compiled binary from official Docker image..."
+sudo docker pull ghcr.io/element-hq/dendrite:latest
+sudo docker create --name dendrite_temp ghcr.io/element-hq/dendrite:latest
+sudo docker cp dendrite_temp:/usr/bin/dendrite /usr/local/bin/dendrite
+sudo docker cp dendrite_temp:/usr/bin/create-account /usr/local/bin/dendrite-create-account
+sudo docker rm dendrite_temp
+sudo chmod +x /usr/local/bin/dendrite /usr/local/bin/dendrite-create-account
+
 # Setup System User & Directories
 if ! id "dendrite" &>/dev/null; then
     echo "Creating dendrite user..."
@@ -30,20 +39,6 @@ if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='dendrite'
 else
     echo "PostgreSQL user dendrite already exists."
 fi
-
-# Build Binary from Source
-echo "Building Dendrite from source..."
-cd /tmp
-rm -rf dendrite-src
-git clone https://github.com/element-hq/dendrite.git dendrite-src
-cd dendrite-src
-go build -o dendrite ./cmd/dendrite
-go build -o create-account ./cmd/create-account
-sudo mv dendrite /usr/local/bin/dendrite
-sudo mv create-account /usr/local/bin/dendrite-create-account
-sudo chmod +x /usr/local/bin/dendrite /usr/local/bin/dendrite-create-account
-cd /tmp
-rm -rf dendrite-src
 
 # Generate keys if they don't exist
 if [ ! -f /etc/dendrite/matrix_key.pem ]; then
