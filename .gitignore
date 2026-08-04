@@ -12,3 +12,6 @@ scripts/gitweb-simplefrontend/services.html
 
 # bulky files
 *.har
+
+# builds/binaries
+bin/

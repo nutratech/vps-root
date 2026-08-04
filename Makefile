@@ -127,6 +127,12 @@ endif
 .PHONY: stage/nginx
 stage/nginx: stage/vps
 
+.PHONY: stage/bin
+stage/bin: ##H @Remote Stage all pre-compiled binaries on the remote VPS
+	@echo "Staging binaries on $(VPS_HOST) (ENV=$(ENV))..."
+	# Tar files and stream to remote
+	tar cz bin/* | ssh $(VPS) "mkdir -p ~/.nginx-ops/staging && tar xz -C ~/.nginx-ops/staging"
+
 # Target to prompt for confirmation before proceeding (slow tasks, cleaning builds, etc)
 .PHONY: _confirm
 _confirm:
