@@ -38,8 +38,10 @@ rm -rf dendrite-src
 git clone https://github.com/element-hq/dendrite.git dendrite-src
 cd dendrite-src
 go build -o dendrite ./cmd/dendrite
+go build -o create-account ./cmd/create-account
 sudo mv dendrite /usr/local/bin/dendrite
-sudo chmod +x /usr/local/bin/dendrite
+sudo mv create-account /usr/local/bin/dendrite-create-account
+sudo chmod +x /usr/local/bin/dendrite /usr/local/bin/dendrite-create-account
 cd /tmp
 rm -rf dendrite-src
 
