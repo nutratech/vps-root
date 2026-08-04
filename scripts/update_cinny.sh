@@ -71,8 +71,8 @@ sudo chmod -R 755 "$STAGING_DIR"
 echo "Backing up existing installation and swapping in new version..."
 mkdir -p /var/www/cinny_backups
 if [ -d "$DEST" ]; then
-    sudo mv "$DEST" "$BACKUP_DIR"
-    echo "Backup created at $BACKUP_DIR"
+    sudo rm -rf "$DEST"
+    # Backup disabled to save space
 fi
 sudo mv "$STAGING_DIR" "$DEST"
 

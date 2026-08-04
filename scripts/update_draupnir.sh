@@ -70,8 +70,8 @@ fi
 # Backup existing and swap in new build
 mkdir -p /opt/draupnir_backups
 if [ -d "$INSTALL_DIR" ]; then
-    echo "Backing up existing installation to $BACKUP_DIR..."
-    mv "$INSTALL_DIR" "$BACKUP_DIR"
+    # Backup disabled to save space
+    rm -rf "$INSTALL_DIR"
 fi
 mv "$STAGING_DIR" "$INSTALL_DIR"
 
