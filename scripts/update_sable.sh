@@ -29,8 +29,17 @@ if [ -n "$1" ]; then
     VERSION="$1"
 fi
 
-URL="https://github.com/$REPO/releases/download/$VERSION/sable-$VERSION.tar.gz"
 DEST="/var/www/sable"
+
+if [ -f "$DEST/.version" ]; then
+    CURRENT_VERSION=$(cat "$DEST/.version")
+    if [ "$CURRENT_VERSION" == "$VERSION" ]; then
+        echo "Sable is already up-to-date ($VERSION). Exiting."
+        exit 0
+    fi
+fi
+
+URL="https://github.com/$REPO/releases/download/$VERSION/sable-$VERSION.tar.gz"
 TMP_DIR=$(mktemp -d)
 BACKUP_DIR="/var/www/sable_backups/$(date +%s)"
 
@@ -69,12 +78,18 @@ sudo chmod -R 755 "$STAGING_DIR"
 
 # Atomically swap and backup
 echo "Backing up existing installation and swapping in new version..."
-mkdir -p /var/www/sable_backups
+sudo mkdir -p /var/www/sable_backups
 if [ -d "$DEST" ]; then
-    sudo rm -rf "$DEST"
-    # Backup disabled to save space
+    sudo mv "$DEST" "$BACKUP_DIR"
 fi
 sudo mv "$STAGING_DIR" "$DEST"
+
+# Keep only the 1 most recent backup
+echo "Cleaning up old backups (keeping 1)..."
+sudo bash -c "ls -1dt /var/www/sable_backups/* 2>/dev/null | tail -n +2 | xargs -d '\n' rm -rf" || true
+
+# Write version file
+echo "$VERSION" | sudo tee "$DEST/.version" >/dev/null
 
 # Cleanup
 rm -rf "$TMP_DIR"

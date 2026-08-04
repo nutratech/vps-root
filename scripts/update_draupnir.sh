@@ -30,6 +30,14 @@ if [ -n "$1" ]; then
     VERSION="$1"
 fi
 
+if [ -f "$INSTALL_DIR/.version" ]; then
+    CURRENT_VERSION=$(cat "$INSTALL_DIR/.version")
+    if [ "$CURRENT_VERSION" == "$VERSION" ]; then
+        echo "Draupnir is already up-to-date ($VERSION). Exiting."
+        exit 0
+    fi
+fi
+
 TARBALL_URL="https://github.com/$REPO/archive/refs/tags/$VERSION.tar.gz"
 TMP_DIR=$(mktemp -d)
 BACKUP_DIR="/opt/draupnir_backups/$(date +%s)"
@@ -70,10 +78,16 @@ fi
 # Backup existing and swap in new build
 mkdir -p /opt/draupnir_backups
 if [ -d "$INSTALL_DIR" ]; then
-    # Backup disabled to save space
-    rm -rf "$INSTALL_DIR"
+    mv "$INSTALL_DIR" "$BACKUP_DIR"
 fi
 mv "$STAGING_DIR" "$INSTALL_DIR"
+
+# Keep only the 1 most recent backup
+echo "Cleaning up old backups (keeping 1)..."
+bash -c "ls -1dt /opt/draupnir_backups/* 2>/dev/null | tail -n +2 | xargs -d '\n' rm -rf" || true
+
+# Write version file
+echo "$VERSION" >"$INSTALL_DIR/.version"
 
 # Fix ownership
 chown -R draupnir:draupnir "$INSTALL_DIR"
