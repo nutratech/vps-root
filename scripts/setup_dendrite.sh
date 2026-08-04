@@ -16,6 +16,13 @@ sudo install -d -o dendrite -g dendrite -m 755 /var/lib/dendrite/search
 
 # Note: Ensure postgres is running and the user can sudo -u postgres psql
 echo "Checking PostgreSQL..."
+if ! id "postgres" &>/dev/null; then
+    echo "PostgreSQL is not installed. Installing it now..."
+    sudo apt-get update
+    sudo apt-get install -y postgresql postgresql-contrib
+    sudo systemctl enable --now postgresql
+fi
+
 if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='dendrite'" | grep -q 1; then
     echo "Creating PostgreSQL user and database..."
     sudo -u postgres psql -c "CREATE USER dendrite WITH PASSWORD 'ceb51a55627f053f21204392e265091deb07e90cbaea0698';"
