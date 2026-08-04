@@ -1,20 +1,17 @@
 {
     "defaultHomeserver": 0,
     "homeserverList": [
+        "den.nutra.tk",
+        "mdev.nutra.tk",
         "nutra.tk",
         "continuwuity.org",
-        "4d2.org",
-        "allhandsactive.org",
-        "converser.eu",
         "libera.chat",
         "matrix.org",
         "monero.social",
         "mozilla.org",
         "neko.dev",
-        "nheko.im",
         "tchncs.de",
-        "unredacted.org",
-        "xmr.se"
+        "unredacted.org"
     ],
     "allowCustomHomeservers": true,
     "featuredCommunities": {
@@ -38,6 +35,8 @@
             "#disroot:aria-net.org"
         ],
         "servers": [
+            "den.nutra.tk",
+            "mdev.nutra.tk",
             "nutra.tk",
             "continuwuity.org",
             "libera.chat",
@@ -46,8 +45,7 @@
             "mozilla.org",
             "neko.dev",
             "tchncs.de",
-            "unredacted.org",
-            "worldethicaldataforum.org"
+            "unredacted.org"
         ]
     },
     "hashRouter": {
