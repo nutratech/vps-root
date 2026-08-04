@@ -20,3 +20,4 @@ etc/conduwuit/conduwuit-nightly.toml filter=git-crypt diff=git-crypt
 etc/draupnir/production.yaml filter=git-crypt diff=git-crypt
 etc/livekit/** filter=git-crypt diff=git-crypt
 etc/turnserver.conf filter=git-crypt diff=git-crypt
+etc/dendrite/** filter=git-crypt diff=git-crypt
