@@ -24,9 +24,15 @@ if ! id "postgres" &>/dev/null; then
     sudo systemctl enable --now postgresql
 fi
 
+if [ -z "$DENDRITE_DB_PASSWORD" ]; then
+    echo "ERROR: DENDRITE_DB_PASSWORD environment variable is not set or empty!"
+    echo "Please set it before running this script (e.g., export DENDRITE_DB_PASSWORD='...')"
+    exit 1
+fi
+
 if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='dendrite'" | grep -q 1; then
     echo "Creating PostgreSQL user and database..."
-    sudo -u postgres psql -c "CREATE USER dendrite WITH PASSWORD 'ceb51a55627f053f21204392e265091deb07e90cbaea0698';"
+    sudo -u postgres psql -c "CREATE USER dendrite WITH PASSWORD '$DENDRITE_DB_PASSWORD';"
     sudo -u postgres psql -c "CREATE DATABASE dendrite OWNER dendrite;"
 else
     echo "PostgreSQL user dendrite already exists."
