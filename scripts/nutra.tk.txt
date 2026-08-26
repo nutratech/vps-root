@@ -37,6 +37,7 @@ api.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
 blog.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
 call.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
 cinny-den.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+cinny-min.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
 cinny.mdev.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
 cinny.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
 den.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false

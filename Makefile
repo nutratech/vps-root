@@ -192,6 +192,7 @@ certbot/expand-nightly: ##H @Remote Consolidate nightly SSL certs
 		-d schil.mdev.nutra.tk \
 		-d den.nutra.tk \
 		-d cinny-den.nutra.tk \
+		-d cinny-min.nutra.tk \
 		--expand && sudo systemctl reload nginx"
 
 

@@ -1,0 +1,101 @@
+;;
+;; Domain:     nutra.tk.
+;; Exported:   2026-08-26 20:59:59
+;;
+;; This file is intended for use for informational and archival
+;; purposes ONLY and MUST be edited before use on a production
+;; DNS server.  In particular, you must:
+;;   -- update the SOA record with the correct authoritative name server
+;;   -- update the SOA record with the contact e-mail address information
+;;   -- update the NS record(s) with the authoritative name servers for this domain.
+;;
+;; For further information, please consult the BIND documentation
+;; located on the following website:
+;;
+;; http://www.isc.org/
+;;
+;; And RFC 1035:
+;;
+;; http://www.ietf.org/rfc/rfc1035.txt
+;;
+;; Please note that we do NOT offer technical support for any use
+;; of this zone data, the BIND name server, or any other third-party
+;; DNS software.
+;;
+;; Use at your own risk.
+;; SOA Record
+nutra.tk	3600	IN	SOA	anton.ns.cloudflare.com. dns.cloudflare.com. 2053944459 10000 2400 604800 3600
+
+;; NS Records
+nutra.tk.	86400	IN	NS	anton.ns.cloudflare.com.
+nutra.tk.	86400	IN	NS	ariella.ns.cloudflare.com.
+
+;; A Records
+api-dev.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+api.dev.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+api.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+blog.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+call.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+cinny-den.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+cinny.mdev.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+cinny-min.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+cinny.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+cinny-sith.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+den.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+dev.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+element.mdev.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+element.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+fluffy.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+git.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+gomuks.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+hydrogen.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+mail.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+matrix.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+mdev.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+minimat.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+mta-sts.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+nightly-matrix.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+nightly.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+s3.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+schil.mdev.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+schil.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+sith.nutra.tk.	1	IN	A	64.62.199.219 ; cf_tags=cf-proxied:false
+snappy.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+store.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+turn.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+www.dev.nutra.tk.	1	IN	A	216.218.228.93 ; cf_tags=cf-proxied:false
+www.nutra.tk.	1	IN	A	216.218.216.163 ; cf_tags=cf-proxied:false
+
+;; AAAA Records
+mail.nutra.tk.	1	IN	AAAA	2001:470:1:1ee::76 ; cf_tags=cf-proxied:false
+
+;; CAA Records
+nutra.tk.	1	IN	CAA	0 issue ";"
+nutra.tk.	1	IN	CAA	0 issuewild "letsencrypt.org" ; Only allow wildcards (issuewild)
+nutra.tk.	1	IN	CAA	0 issue "letsencrypt.org" ; Only allow specific hostnames (issue)
+
+;; CNAME Records
+autoconfig.nutra.tk.	1	IN	CNAME	mail.nutra.tk. ; cf_tags=cf-proxied:false
+autodiscover.nutra.tk.	1	IN	CNAME	mail.nutra.tk. ; cf_tags=cf-proxied:false
+
+;; MX Records
+nutra.tk.	1	IN	MX	10 mail.nutra.tk.
+
+;; SRV Records
+_imaps._tcp.nutra.tk.	1	IN	SRV	0 1 993 mail.nutra.tk.
+_matrix._tcp.nutra.tk.	1	IN	SRV	10 0 443 matrix.nutra.tk.
+_submissions._tcp.nutra.tk.	1	IN	SRV	0 1 465 mail.nutra.tk.
+_submission._tcp.nutra.tk.	1	IN	SRV	0 1 587 mail.nutra.tk.
+
+;; TLSA Records
+_25._tcp.mail.nutra.tk.	3600	IN	TLSA	3 1 1 85bb800e32681986411f0811d5c94eb33c53cab8b3f3c1c2adf1cca69fe3cb67
+
+;; TXT Records
+202601e._domainkey.nutra.tk.	1	IN	TXT	"v=DKIM1; k=ed25519; h=sha256; p=tdz42Z02H1X8uR1csPWGi5AnaTAo5kvu3X8I2qAyBWc="
+202601r._domainkey.nutra.tk.	1	IN	TXT	"v=DKIM1; k=rsa; h=sha256; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl1UMAM/8TzsSrz6685IaVKP0bJDDk+KabhtleGwfu36vTVr1cAZUBNuOQM1E71ZWXgIhL17AYKEzFoUpppRPebYi8DT36dIbD9x9vGBbJRj15DXHtiQFI/d6vDtMbOuPnjuzkLqdrdAhQd63M9Q74XCQ9rl2RZSo5rvv5p6TzHfbrmmglhZ2Pn/" "T4YCyLJsIIBfFZk5b1cf8bE55FRkvr6OjzTo/0XgG0LHxyik47zSTJtgevG/Tn3IrasjXl0rJ1DSiNrUlxiucMrLo1Dz9Zgj2F0wJKo1ArYZCxD0EMkeZbpLiNQaw7LYaN0l7X8s0/Yqy6erF34C4V3SJmVfTUQIDAQAB"
+_dmarc.nutra.tk.	1	IN	TXT	"v=DMARC1; p=quarantine; rua=mailto:services@nutra.tk; ruf=mailto:services@nutra.tk"
+_mta-sts.nutra.tk.	1	IN	TXT	"v=STSv1; id=20260408"
+nutra.tk.	1	IN	TXT	"v=spf1 mx ~all"
+nutra.tk.	1	IN	TXT	"google-site-verification=kxGS8ZR9OjzDU8gXJoXOYZ5CdVSpfZkgEHxdsQIOwf0"
+_smtp._tls.nutra.tk.	1	IN	TXT	"v=TLSRPTv1; rua=mailto:services@nutra.tk"
