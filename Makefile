@@ -178,6 +178,8 @@ certbot/expand: ##H @Remote Consolidate SSL certs (Fixes split certs)
 		-d www.dev.nutra.tk \
 		-d element.nutra.tk \
 		-d cinny.nutra.tk \
+		-d sith.nutra.tk \
+		-d sith-cinny.nutra.tk \
 		--expand && sudo systemctl reload nginx"
 
 .PHONY: certbot/expand-nightly
@@ -193,6 +195,8 @@ certbot/expand-nightly: ##H @Remote Consolidate nightly SSL certs
 		-d den.nutra.tk \
 		-d cinny-den.nutra.tk \
 		-d cinny-min.nutra.tk \
+		-d sith.nutra.tk \
+		-d sith-cinny.nutra.tk \
 		--expand && sudo systemctl reload nginx"
 
 
