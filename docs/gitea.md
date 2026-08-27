@@ -1,10 +1,12 @@
 # Gitea Maintenance (Backup & Update)
 
-This document outlines the procedures for backing up and updating the Gitea instance.
+This document outlines the procedures for backing up and updating the Gitea
+instance.
 
 ## Backup
 
-We use a custom script located on the local machine (e.g., `~/.backups/pg_backups`) to trigger a remote backup and pull the archive.
+We use a custom script located on the local machine (e.g.,
+`~/.backups/pg_backups`) to trigger a remote backup and pull the archive.
 
 **Usage:**
 
@@ -23,39 +25,44 @@ HOST="my-gitea.server" SSH_USER="admin" ~/.backups/pg_backups/gitea-backup.sh
 
 **Prerequisites (Sudo Access):**
 
-The script attempts to use `sudo`. Because it uses `ssh -t`, you can enter your sudo password interactively.
-
+The script attempts to use `sudo`. Because it uses `ssh -t`, you can enter your
+sudo password interactively.
 
 **What it does:**
 
 1. SSHs into the Gitea server and triggers a dump.
-2. Downloads the zip file to your local machine (`~/.backups/pg_backups/gitea/`).
+2. Downloads the zip file to your local machine
+   (`~/.backups/pg_backups/gitea/`).
 3. **Local Processing:**
-    * Unzips the backup.
-    * Converts `gitea.db` (SQLite) to `gitea.sql` (Text) for easier version control (requires local `sqlite3`).
-    * Compresses large binary folders (`repos`, `data`, `log`) into `assets.tar.xz`.
-    * Deletes the extracted binaries to keep the repo clean.
+    - Unzips the backup.
+    - Converts `gitea.db` (SQLite) to `gitea.sql` (Text) for easier version
+      control (requires local `sqlite3`).
+    - Compresses large binary folders (`repos`, `data`, `log`) into
+      `assets.tar.xz`.
+    - Deletes the extracted binaries to keep the repo clean.
 
 **Resulting Structure:**
 
-* `.gitea-sqlite/app.ini` (Text Config)
-* `.gitea-sqlite/gitea.db` (SQLite Database - Handled by `git-sqlite-filter`)
-* `.gitea-sqlite/gitea-db.sql` (SQL Dump - Redundant but safe to keep)
-* `.gitea-sqlite/custom/` (Templates, Public Assets, Configs - Kept as files)
-* `.gitea-sqlite/data/` (Site Data - Kept as files)
-* `.gitea-sqlite/log/` (Logs - Kept as files)
-* *(Repositories are excluded from this backup)*
+- `.gitea-sqlite/app.ini` (Text Config)
+- `.gitea-sqlite/gitea.db` (SQLite Database - Handled by `git-sqlite-filter`)
+- `.gitea-sqlite/gitea-db.sql` (SQL Dump - Redundant but safe to keep)
+- `.gitea-sqlite/custom/` (Templates, Public Assets, Configs - Kept as files)
+- `.gitea-sqlite/data/` (Site Data - Kept as files)
+- `.gitea-sqlite/log/` (Logs - Kept as files)
+- _(Repositories are excluded from this backup)_
 
 ## Prerequisites (Sudo Access)
 
 The script uses `gitea-remote-dump.sh` which runs `gitea dump` on the server.
-Since Gitea is installed as a binary at `/usr/local/bin/gitea`, ensure your user has sudo execution rights.
+Since Gitea is installed as a binary at `/usr/local/bin/gitea`, ensure your user
+has sudo execution rights.
 
-**Reducing Backup Size:**
-If your backups are large (e.g., hundreds of MBs), it's likely due to **repo-archive**. This folder stores cached zip/tar.gz files generated when users download repository sources.
+**Reducing Backup Size:** If your backups are large (e.g., hundreds of MBs),
+it's likely due to **repo-archive**. This folder stores cached zip/tar.gz files
+generated when users download repository sources.
 
-* **Status:** Safe to delete. They are regenerated on demand.
-* **Action:** You can delete them manually or via cron to save space.
+- **Status:** Safe to delete. They are regenerated on demand.
+- **Action:** You can delete them manually or via cron to save space.
 
 ### Method 1: Via Gitea Interface (Recommended)
 
@@ -77,8 +84,9 @@ To update Gitea, you replace the binary file.
 
 **Prerequisites:**
 
-* Check the latest version on [Gitea Releases](https://github.com/go-gitea/gitea/releases).
-* Ensure you have `sudo` access.
+- Check the latest version on
+  [Gitea Releases](https://github.com/go-gitea/gitea/releases).
+- Ensure you have `sudo` access.
 
 **Steps:**
 
