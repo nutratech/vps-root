@@ -411,6 +411,7 @@ if sudo nginx -t; then
         sudo systemctl enable --now nutra-stats.timer || true
         sudo systemctl enable --now mtxclient-cinny-update.timer || true
         sudo systemctl enable --now mtxclient-element-update.timer || true
+        sudo systemctl disable --now draupnir-update.timer || true
         # gitea-mirror only runs on prod
         if [ "$ENV" = "prod" ]; then
             sudo systemctl enable --now gitea-mirror.service || true

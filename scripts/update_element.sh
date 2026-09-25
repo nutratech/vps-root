@@ -30,6 +30,20 @@ if [ -n "$1" ]; then
 fi
 
 DEST="/var/www/element"
+BACKUP_ROOT="/var/www/element_backups"
+
+# Always prune old backups, even when no update is needed.
+prune_backups() {
+    sudo mkdir -p "$BACKUP_ROOT"
+    mapfile -t backups < <(sudo find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n)
+    if ((${#backups[@]} > 1)); then
+        for backup in "${backups[@]:0:${#backups[@]}-1}"; do
+            sudo rm -rf -- "${BACKUP_ROOT:?}/$backup"
+        done
+    fi
+}
+
+prune_backups
 
 if [ -f "$DEST/.version" ]; then
     CURRENT_VERSION=$(cat "$DEST/.version")
@@ -83,10 +97,6 @@ if [ -d "$DEST" ]; then
     sudo mv "$DEST" "$BACKUP_DIR"
 fi
 sudo mv "$STAGING_DIR" "$DEST"
-
-# Keep only the 1 most recent backup
-echo "Cleaning up old backups (keeping 1)..."
-sudo bash -c "ls -1dt /var/www/element_backups/* 2>/dev/null | tail -n +2 | xargs -d '\n' rm -rf" || true
 
 # Write version file
 echo "$VERSION" | sudo tee "$DEST/.version" >/dev/null

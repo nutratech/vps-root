@@ -4,6 +4,20 @@ set -e
 REPO="the-draupnir-project/Draupnir"
 INSTALL_DIR="/opt/draupnir"
 SERVICE="draupnir"
+BACKUP_ROOT="/opt/draupnir_backups"
+
+# Always prune old backups, even when no update is needed.
+prune_backups() {
+    mkdir -p "$BACKUP_ROOT"
+    mapfile -t backups < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n)
+    if ((${#backups[@]} > 1)); then
+        for backup in "${backups[@]:0:${#backups[@]}-1}"; do
+            rm -rf -- "${BACKUP_ROOT:?}/$backup"
+        done
+    fi
+}
+
+prune_backups
 
 # Fallback version if auto-detection fails
 FALLBACK_VERSION="v3.1.0"
@@ -81,10 +95,6 @@ if [ -d "$INSTALL_DIR" ]; then
     mv "$INSTALL_DIR" "$BACKUP_DIR"
 fi
 mv "$STAGING_DIR" "$INSTALL_DIR"
-
-# Keep only the 1 most recent backup
-echo "Cleaning up old backups (keeping 1)..."
-bash -c "ls -1dt /opt/draupnir_backups/* 2>/dev/null | tail -n +2 | xargs -d '\n' rm -rf" || true
 
 # Write version file
 echo "$VERSION" >"$INSTALL_DIR/.version"
