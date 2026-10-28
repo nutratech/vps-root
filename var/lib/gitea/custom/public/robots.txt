@@ -15,3 +15,7 @@ Disallow: /
 
 User-agent: RDDocuments
 Disallow: /
+
+User-agent: *
+Disallow: /v1
+Disallow: /v2
