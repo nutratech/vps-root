@@ -272,6 +272,14 @@ if sudo nginx -t; then
     echo "Configuration is valid. Reloading Nginx..."
     sudo nginx -s reload
 
+    # The Git host's robots.txt is served directly by Nginx from Gitea's
+    # custom public directory. Keep this file deployable in --nginx-only mode.
+    if [ -n "$NGINX_ONLY" ] && [ -f "$REPO_ROOT/var/lib/gitea/custom/public/robots.txt" ]; then
+        echo "Deploying Git robots.txt..."
+        sudo install -D -m 0644 "$REPO_ROOT/var/lib/gitea/custom/public/robots.txt" \
+            /var/lib/gitea/custom/public/robots.txt
+    fi
+
     # --- EVERYTHING BELOW IS SKIPPED IN NGINX_ONLY MODE ---
     if [ -z "$NGINX_ONLY" ]; then
         # Deploy gitweb.conf if it exists
