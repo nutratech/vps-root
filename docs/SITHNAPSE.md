@@ -2,7 +2,7 @@
 
 This documents the one-time setup for the custom Synapse branch running as
 `sithnapse` on the nightly VPS. The existing Sith Nginx configuration proxies to
-`127.0.0.1:8008`.
+`127.0.0.1:8009`; port 8008 is reserved for Dendrite (`den.nutra.tk`).
 
 ## Names and paths
 
@@ -71,6 +71,15 @@ public_baseurl: https://sith.nutra.tk
 pid_file: /var/lib/matrix-synapse/sithnapse/homeserver.pid
 media_store_path: /var/lib/matrix-synapse/sithnapse/media_store
 signing_key_path: /etc/matrix-synapse/sithnapse/sith.nutra.tk.signing.key
+
+listeners:
+    - port: 8009
+      type: http
+      x_forwarded: true
+      bind_addresses: ['127.0.0.1']
+      resources:
+          - names: [client, federation]
+            compress: false
 
 database:
     name: psycopg2
