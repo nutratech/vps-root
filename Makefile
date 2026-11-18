@@ -105,6 +105,7 @@ endif
 		etc/*.env \
 		etc/nginx/conf.d/$(ENV)/*.conf \
 		etc/systemd/system/*.service \
+		etc/systemd/system/multi-user.target.wants/sithnapse.service \
 		etc/fail2ban \
 		etc/matrix-synapse/**/*.yaml \
 		etc/gitweb.conf \

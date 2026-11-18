@@ -1,55 +1,34 @@
 {
-    "defaultHomeserver": 0,
-    "homeserverList": [
-        "den.nutra.tk",
-        "mdev.nutra.tk",
-        "nutra.tk",
-        "continuwuity.org",
-        "libera.chat",
-        "matrix.org",
-        "monero.social",
-        "mozilla.org",
-        "neko.dev",
-        "tchncs.de",
-        "unredacted.org"
-    ],
-    "allowCustomHomeservers": true,
-    "featuredCommunities": {
-        "openAsDefault": false,
-        "spaces": [
-            "#home:nutra.tk",
-            "#cinny-space:matrix.org",
-            "#community:matrix.org",
-            "#space:unredacted.org",
-            "#science-space:matrix.org",
-            "#libregaming-games:tchncs.de",
-            "#mathematics-on:matrix.org"
-        ],
-        "rooms": [
-            "#general:nutra.tk",
-            "#cinny:matrix.org",
-            "#freesoftware:matrix.org",
-            "#pcapdroid:matrix.org",
-            "#gentoo:matrix.org",
-            "#PrivSec.dev:arcticfoxes.net",
-            "#disroot:aria-net.org"
-        ],
-        "servers": [
-            "den.nutra.tk",
-            "mdev.nutra.tk",
-            "nutra.tk",
-            "continuwuity.org",
-            "libera.chat",
-            "matrix.org",
-            "monero.social",
-            "mozilla.org",
-            "neko.dev",
-            "tchncs.de",
-            "unredacted.org"
-        ]
-    },
-    "hashRouter": {
-        "enabled": true,
-        "basename": "/"
-    }
+  "defaultHomeserver": 0,
+  "homeserverList": [
+    "nutra.tk",
+    "den.nutra.tk",
+    "sith.nutra.tk",
+    "matrix.org",
+    "mozilla.org",
+    "tchncs.de",
+    "unredacted.org",
+    "xmr.se"
+  ],
+  "allowCustomHomeservers": true,
+  "featuredCommunities": {
+    "openAsDefault": false,
+    "spaces": [],
+    "rooms": [],
+    "servers": [
+      "nutra.tk",
+      "codestorm.net",
+      "matrix.org",
+      "monero.social",
+      "mozilla.org",
+      "neko.dev",
+      "nheko.im",
+      "tchncs.de",
+      "unredacted.org"
+    ]
+  },
+  "hashRouter": {
+    "enabled": true,
+    "basename": "/"
+  }
 }
