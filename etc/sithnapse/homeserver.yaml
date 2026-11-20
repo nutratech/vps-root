@@ -418,7 +418,7 @@ listeners:
 ##   and non-secret keys are used, which could allow traffic to be intercepted if sent over
 ##   a public network.
 #  ssh_priv_key_path:
-##   The public SSH key corresponsing to `ssh_priv_key_path`. If left unset, a hardcoded
+##   The public SSH key corresponding to `ssh_priv_key_path`. If left unset, a hardcoded
 ##   key is used.
 #  ssh_pub_key_path:
 
@@ -783,7 +783,7 @@ listeners:
 ## How long to keep redacted events in unredacted form in the database. After this period
 ## redacted events get replaced with their redacted form in the DB.
 ##
-## Synapse will check whether the rentention period has concluded for redacted events every
+## Synapse will check whether the retention period has concluded for redacted events every
 ## 5 minutes. Thus, even if this option is set to `0`, Synapse may still take up to 5
 ## minutes to purge redacted events from the database. Set to `null` to disable.
 ##
@@ -1187,7 +1187,7 @@ federation:
 database:
 ##   This option specifies the database engine to use: either `sqlite3` (for SQLite) or
 ##   `psycopg2` (for PostgreSQL). If no name is specified Synapse will default to SQLite.
-  name: "sqlite3"
+  name: "psycopg2"
 ##   Gives the maximum number of transactions to run per connection before reconnecting. 0
 ##   means no limit.
 #  txn_limit: 0
@@ -3677,4 +3677,3 @@ trusted_key_servers:
 ##   Which worker to run this module on. This must match the "worker_name". If not set or
 ##   `null`, invites will be accepted on the main process.
 #  worker_to_run_on: null
-

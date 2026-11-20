@@ -8,3 +8,6 @@ extend-ignore-re = [
 
 [default.extend-words]
 HELO = "HELO"
+
+[default.extend-identifiers]
+sur_name = "sur_name"
