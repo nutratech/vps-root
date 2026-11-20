@@ -1,0 +1,42 @@
+# Configuration file for Synapse.
+#
+# This is a YAML file: see [1] for a quick introduction. Note in particular
+# that *indentation is important*: all the elements of a list or dictionary
+# should have the same indentation.
+#
+# [1] https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html
+#
+# For more information on how to configure Synapse, including a complete accounting of
+# each option, go to docs/usage/configuration/config_documentation.md or
+# https://element-hq.github.io/synapse/latest/usage/configuration/config_documentation.html
+server_name: "matrix.example.com"
+pid_file: /var/lib/sithnapse/homeserver.pid
+listeners:
+  - bind_addresses:
+    - ::1
+    - 127.0.0.1
+    port: 8009
+    resources:
+    - compress: false
+      names:
+      - client
+      - federation
+    tls: false
+    type: http
+    x_forwarded: true
+database:
+  name: sqlite3
+  args:
+    database: /var/lib/sithnapse/homeserver.db
+log_config: "/etc/sithnapse/matrix.example.com.log.config"
+media_store_path: /var/lib/sithnapse/media_store
+registration_shared_secret: "7c4b+;7.CZs*0*5*tIuuVqYfUc-k8;+vmU.7cs0:HB.lvd*bf6"
+report_stats: false
+macaroon_secret_key: "qY9@mo9Y*SLu0VCCg1Dx.cv3M_i-OO8NHaT6FSGiH7kY+z*&GE"
+form_secret: "&&i&12s#pW,^Ija09Eq_5:xQAL;DD3vw&i5v.V2uDMlN3GOhgm"
+signing_key_path: "/etc/sithnapse/matrix.example.com.signing.key"
+trusted_key_servers:
+  - server_name: "matrix.org"
+
+
+# vim:ft=yaml
