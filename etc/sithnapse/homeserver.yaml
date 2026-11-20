@@ -38,5 +38,7 @@ signing_key_path: "/etc/sithnapse/matrix.example.com.signing.key"
 trusted_key_servers:
   - server_name: "matrix.org"
 
+federation:
+  allow_partial_state: false
 
 # vim:ft=yaml
