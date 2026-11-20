@@ -30,7 +30,7 @@
 ##
 ## Example:
 ## matrix.org
-server_name: "matrix.example.com"
+server_name: "sith.nutra.tk"
 
 ## When running Synapse as a daemon, the file to store the pid in.
 ##
@@ -626,7 +626,7 @@ listeners:
 ##
 ## Example:
 ## 24h
-#max_event_delay_duration: null
+max_event_delay_duration: "24h"
 
 ## Configuration settings related to the user types feature.
 ##
@@ -1207,7 +1207,12 @@ database:
 ##   * for [the connection
 ##   pool](https://docs.twistedmatrix.com/en/stable/api/twisted.enterprise.adbapi.ConnectionPool.html#__init__)
   args:
-    database: /var/lib/sithnapse/homeserver.db
+    user: sith
+    password: g3nRoKLp
+    dbname: sithnapse
+    host: 127.0.0.1
+    cp_min: 5
+    cp_max: 10
 
 ## The `databases` option allows specifying a mapping between certain database tables and
 ## database host details, spreading the load of a single Synapse instance across multiple
@@ -1303,18 +1308,18 @@ database:
 ## `SYNAPSE_MTXDB_FLUSH_DELAY_SECS`. Setting `SYNAPSE_MTXDB=1` together with
 ## `SYNAPSE_MTXDB_PATH` (or `embedded_db.path`) is a shortcut that selects the `mtxdb`
 ## engine.
-#embedded_db:
+embedded_db:
 ##   The embedded engine to use. `mtxdb` is the only supported value.
 ##
 ##   Example:
 ##   mtxdb
-#  engine: null
+  engine: "mtxdb"
 ##   Path of the mtxdb data file or directory. Required whenever `engine` is set.
 ##   Persistent state is never placed in a temporary directory, so there is no default.
 ##
 ##   Example:
 ##   /var/lib/synapse/mtxdb
-#  path: null
+  path: "/var/lib/sithnapse/mtxdb"
 ##   Namespace for HAMT keys in the embedded engine. Defaults to the server name when
 ##   unset. Only useful for isolating several homeservers that share one embedded-engine
 ##   file; not a normal deployment concern.
@@ -1331,7 +1336,7 @@ database:
 ##
 ##   `off` never fsyncs and is for tests and diagnostics only; worker deployments reject
 ##   it.
-#  sync_mode: "interval"
+  sync_mode: "interval"
 ##   Older spelling of `sync_mode: off`. Suppresses all durable fsyncs and reintroduces a
 ##   silent data-loss window. Not for production use.
 #  no_sync: false
@@ -1348,7 +1353,7 @@ database:
 ##
 ## Example:
 ## /tmp/synapse-setup-timings.json
-#setup_timings_path: null
+setup_timings_path: "/tmp/synapse-setup-timings.json"
 
 ## This option specifies a yaml python logging config file as described
 ## [here](https://docs.python.org/3/library/logging.config.html#configuration-dictionary-schema).
@@ -2036,7 +2041,30 @@ media_store_path: "/var/lib/sithnapse/media_store"
 ## Example:
 ## transports:
 ## - {type: livekit, url: 'wss://livekit.example.com', livekit_service_url: 'https://matrix-rtc.example.com/livekit/jwt'}
-#matrix_rtc: {}
+matrix_rtc:
+##   A list of transport types and arguments to use for MatrixRTC connections.
+  transports:
+    - type: livekit
+      url: wss://call.nutra.tk
+      livekit_service_url: https://call.nutra.tk
+
+## Experimental features. These may change or be removed without notice; only the options
+## needed for MatrixRTC (Element Call) are listed here.
+##
+## Example:
+## {msc4143_enabled: true, msc4075_enabled: true}
+experimental_features:
+##   Enable [MSC4143](https://github.com/matrix-org/matrix-spec-proposals/pull/4143) to
+##   advertise the MatrixRTC transports configured under [`matrix_rtc`](#matrix_rtc).
+##   Required for Element Call.
+  msc4143_enabled: true
+##   Enable [MSC4075](https://github.com/matrix-org/matrix-spec-proposals/pull/4075)
+##   MatrixRTC call invites and notifications.
+  msc4075_enabled: true
+##   The maximum number of delayed events a user may have pending at once (MSC4140).
+##   Delayed events must also be enabled with
+##   [`max_event_delay_duration`](#max_event_delay_duration).
+  msc4140_max_delayed_events_per_user: 100
 
 ## Enable registration for new users.
 ##
@@ -2196,7 +2224,9 @@ registration_shared_secret: "7c4b+;7.CZs*0*5*tIuuVqYfUc-k8;+vmU.7cs0:HB.lvd*bf6"
 ##
 ## Example:
 ## {msisdn: 'http://localhost:8090'}
-#account_threepid_delegates: {}
+#account_threepid_delegates:
+##   Identity server base URI for MSISDN (phone numbers). See above.
+#  msisdn:
 
 ## Whether users are allowed to change their displayname after it has been initially set.
 ## Useful when provisioning users based on the contents of a third-party directory.
@@ -3502,7 +3532,23 @@ trusted_key_servers:
 ##
 ## Example:
 ## {events: worker1, typing: worker1}
-#stream_writers: {}
+#stream_writers:
+##   Name of a worker assigned to the `events` stream.
+#  events:
+##   Name of a worker assigned to the `typing` stream.
+#  typing:
+##   Name of a worker assigned to the `to_device` stream.
+#  to_device:
+##   Name of a worker assigned to the `account_data` stream.
+#  account_data:
+##   Name of a worker assigned to the `receipts` stream.
+#  receipts:
+##   Name of a worker assigned to the `presence` stream.
+#  presence:
+##   Name of a worker assigned to the `push_rules` stream.
+#  push_rules:
+##   Name of a worker assigned to the `device_lists` stream.
+#  device_lists:
 
 ## You can restrict outbound federation traffic to only go through a specific subset of
 ## workers including the [Secure Border Gateway
