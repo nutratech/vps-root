@@ -117,11 +117,21 @@ pid_file: "/var/lib/sithnapse/homeserver.pid"
 ## If this option is provided, it parses the given yaml to json and serves it on
 ## `/.well-known/matrix/client` endpoint alongside the standard properties.
 ##
+## For example, to advertise a LiveKit SFU to clients that discover MatrixRTC from the
+## well-known, set `org.matrix.msc4143.rtc_foci` to the same `livekit_service_url`
+## configured under [`matrix_rtc`](#matrix_rtc).
+##
 ## *Added in Synapse 1.62.0.*
 ##
 ## Example:
-## {option1: value1, option2: value2}
-#extra_well_known_client_content:
+## option1: value1
+## option2: value2
+## org.matrix.msc4143.rtc_foci:
+## - {type: livekit, livekit_service_url: 'https://matrix-rtc.example.com/livekit/jwt'}
+extra_well_known_client_content:
+  org.matrix.msc4143.rtc_foci:
+    - type: livekit
+      livekit_service_url: https://call.nutra.tk
 
 ## Set the soft limit on the number of file descriptors synapse can use. Zero is used to
 ## indicate synapse should set the soft limit to the hard limit.
@@ -1300,11 +1310,12 @@ database:
 ## setting only one is a configuration error.
 ##
 ## Worker deployments have extra requirements: the sole events writer must be `main`, only
-## one events writer is allowed, and the `SYNAPSE_MTXDB_WAL=1` environment variable must be
-## set.
+## one events writer is allowed, `run_background_tasks_on` must be unset or select `main`,
+## and the `SYNAPSE_MTXDB_WAL=1` environment variable must be set.
 ##
 ## Environment variables override these options: `SYNAPSE_EMBEDDED_DB_ENGINE`,
-## `SYNAPSE_EMBEDDED_DB_PATH`, `SYNAPSE_MTXDB_SYNC`, `SYNAPSE_MTXDB_NO_SYNC` and
+## `SYNAPSE_EMBEDDED_DB_PATH`, `SYNAPSE_MTXDB_SYNC`, `SYNAPSE_MTXDB_NO_SYNC` (a false value
+## does not override `no_sync: true` in YAML; only a truthy value is applied) and
 ## `SYNAPSE_MTXDB_FLUSH_DELAY_SECS`. Setting `SYNAPSE_MTXDB=1` together with
 ## `SYNAPSE_MTXDB_PATH` (or `embedded_db.path`) is a shortcut that selects the `mtxdb`
 ## engine.
@@ -2037,6 +2048,13 @@ media_store_path: "/var/lib/sithnapse/media_store"
 #turn_allow_guests: true
 
 ## Options related to MatrixRTC.
+##
+## With `experimental_features.msc4143_enabled`, these transports are served to
+## authenticated clients at `/_matrix/client/unstable/org.matrix.msc4143/rtc/transports`.
+## They are **not** added to `/.well-known/matrix/client`. Clients and tools that still
+## discover the SFU from the well-known (for example `testmatrix`, which skips its
+## MatrixRTC and delayed-events checks otherwise) need the `org.matrix.msc4143.rtc_foci`
+## key set under [`extra_well_known_client_content`](#extra_well_known_client_content).
 ##
 ## Example:
 ## transports:
@@ -3234,16 +3252,16 @@ trusted_key_servers:
 ##
 ## Example:
 ## {enabled: false}
-#stats:
+stats:
 ##   Set to false to disable room and user statistics. Note that doing so may cause certain
 ##   features (such as the room directory) not to work correctly.
-#  enabled: true
+  enabled: true
 ##   Enable the authenticated `/_synapse/client/server_stats` endpoint. Requests require a
 ##   server-admin access token. This is disabled by default.
 #  server_stats_endpoint_enabled: false
 ##   Enable the unauthenticated `/_synapse/client/public_stats` endpoint, which exposes
 ##   only the total registered user count. This is disabled by default.
-#  public_user_count_enabled: false
+  public_user_count_enabled: true
 
 ## Use this setting to enable a room which can be used to send notices from the server to
 ## users. It is a special room which users cannot leave; notices in the room come from a
@@ -3783,4 +3801,3 @@ trusted_key_servers:
 ##   Which worker to run this module on. This must match the "worker_name". If not set or
 ##   `null`, invites will be accepted on the main process.
 #  worker_to_run_on: null
-
