@@ -535,14 +535,14 @@ listeners:
 ##     %(person)s has invited you to join the %(room)s room on %(app)s...', invite_from_person: '[%(app)s]
 ##     %(person)s has invited you to chat on %(app)s...', password_reset: '[%(server_name)s]
 ##     Password reset', email_validation: '[%(server_name)s] Validate your email'}
-#email:
+email:
 ##   The hostname of the outgoing SMTP server to use.
-#  smtp_host: "localhost"
+  smtp_host: "localhost"
 ##   The port on the mail server for outgoing SMTP. If null or unset, 465 is used if
 ##   `force_tls` is true, else 25.
 ##
 ##   _Changed in Synapse 1.64.0:_ the default port is now aware of `force_tls`.
-#  smtp_port: null
+  smtp_port: 25
 ##   Username for authentication to the SMTP server.
 #  smtp_user: null
 ##   Password for authentication to the SMTP server.
@@ -562,31 +562,31 @@ listeners:
 ##   By default, if the server supports TLS, it will be used, and the server must present a
 ##   certificate that is valid for `tlsname`. If this option is set to false, TLS will not
 ##   be used.
-#  enable_tls: true
+  enable_tls: true
 ##   The domain name the SMTP server's TLS certificate must be valid for, defaulting to
 ##   `smtp_host`.
-#  tlsname:
+  tlsname: "mail.nutra.tk"
 ##   Defines the "From" address to use when sending emails. It must be set if email sending
 ##   is enabled. The placeholder `%(app)s` will be replaced by the application name, which
 ##   is normally set in `app_name`, but may be overridden by the Matrix client application.
 ##   Note that the placeholder must be written `%(app)s`, including the trailing 's'.
-#  notif_from: null
+  notif_from: "Sithnapse Admins <noreply@nutra.tk>"
 ##   Defines the default value for `%(app)s` in `notif_from` and email subjects.
 #  app_name: "Matrix"
 ##   Set to true to allow users to receive e-mail notifications. If this is not set, users
 ##   can configure e-mail notifications but will not receive them.
-#  enable_notifs: false
+  enable_notifs: true
 ##   Set to false to disable automatic subscription to email notifications for new users.
-#  notif_for_new_users: true
+  notif_for_new_users: true
 ##   The time to wait before emailing about a notification. This gives the user a chance to
 ##   view the message via push or an open client.
 ##
 ##   _New in Synapse 1.99.0._
-#  notif_delay_before_mail: "10m"
+  notif_delay_before_mail: "1m"
 ##   Custom URL for client links within the email notifications. (This setting used to be
 ##   called `riot_base_url`; the old name is still supported for backwards-compatibility
 ##   but is now deprecated.)
-#  client_base_url: "https://matrix.to"
+  client_base_url: "https://cinny-sith.nutra.tk"
 ##   Configures the time that a validation email will expire after sending.
 #  validation_token_lifetime: "1h"
 ##   The web client location to direct users to during an invite. This is passed to the
