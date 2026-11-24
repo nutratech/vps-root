@@ -1,3 +1,4 @@
+---
 ## Synapse homeserver.yaml: every option, rendered from the config schema.
 ## Lines starting with `##` are documentation. Lines starting with a single
 ## `#` are options at their default; merge_yaml.py enables the ones you set.
@@ -130,8 +131,8 @@ pid_file: "/var/lib/sithnapse/homeserver.pid"
 ## - {type: livekit, livekit_service_url: 'https://matrix-rtc.example.com/livekit/jwt'}
 extra_well_known_client_content:
   org.matrix.msc4143.rtc_foci:
-    - type: livekit
-      livekit_service_url: https://call.nutra.tk
+  - type: livekit
+    livekit_service_url: https://call.nutra.tk
 
 ## Set the soft limit on the number of file descriptors synapse can use. Zero is used to
 ## indicate synapse should set the soft limit to the hard limit.
@@ -145,48 +146,48 @@ extra_well_known_client_content:
 ##
 ## Example:
 ## {enabled: false, include_offline_users_on_sync: false}
-#presence:
-##   Set to false to disable presence tracking on this homeserver.
-##
-##   Can also be set to a special value of "untracked" which ignores updates received via
-##   clients and federation, while still accepting updates from the [module
-##   API](../../modules/index.md).
-##
-##   *The "untracked" option was added in Synapse 1.96.0.*
-#  enabled: true
-##   When clients perform an initial or `full_state` sync, presence results for offline
-##   users are not included by default. Setting `include_offline_users_on_sync` to `true`
-##   will always include offline users in the results.
-#  include_offline_users_on_sync: false
-##   How long after a user was last active that they are still shown as "currently active"
-##   to other users. Larger values reduce the rate of presence updates sent to other users
-##   and servers.
-##
-##   *Added in Synapse 1.156.0.*
-##
-##   Example:
-##   5m
-#  last_active_granularity: "1m"
-##   How long after a client's last sync request their presence is switched to offline.
-##   Clients are expected to keep a sync request open at (almost) all times while online,
-##   so this only needs to cover the gap between two consecutive sync requests. Note that
-##   if `rc_presence` is set to ratelimit how often syncs can affect presence, this must be
-##   greater than the ratelimit's interval or users will incorrectly be marked as offline
-##   in between syncs.
-##
-##   *Added in Synapse 1.156.0.*
-##
-##   Example:
-##   1m
-#  sync_online_timeout: "30s"
-##   How long after a user was last active that their presence is switched to "unavailable"
-##   (idle) while they remain connected. Must be greater than `last_active_granularity`.
-##
-##   *Added in Synapse 1.156.0.*
-##
-##   Example:
-##   10m
-#  idle_timeout: "5m"
+presence:
+  ##   Set to false to disable presence tracking on this homeserver.
+  ##
+  ##   Can also be set to a special value of "untracked" which ignores updates received via
+  ##   clients and federation, while still accepting updates from the [module
+  ##   API](../../modules/index.md).
+  ##
+  ##   *The "untracked" option was added in Synapse 1.96.0.*
+  enabled: false
+  ##   When clients perform an initial or `full_state` sync, presence results for offline
+  ##   users are not included by default. Setting `include_offline_users_on_sync` to `true`
+  ##   will always include offline users in the results.
+  #  include_offline_users_on_sync: false
+  ##   How long after a user was last active that they are still shown as "currently active"
+  ##   to other users. Larger values reduce the rate of presence updates sent to other users
+  ##   and servers.
+  ##
+  ##   *Added in Synapse 1.156.0.*
+  ##
+  ##   Example:
+  ##   5m
+  last_active_granularity: "1m"
+  ##   How long after a client's last sync request their presence is switched to offline.
+  ##   Clients are expected to keep a sync request open at (almost) all times while online,
+  ##   so this only needs to cover the gap between two consecutive sync requests. Note that
+  ##   if `rc_presence` is set to ratelimit how often syncs can affect presence, this must be
+  ##   greater than the ratelimit's interval or users will incorrectly be marked as offline
+  ##   in between syncs.
+  ##
+  ##   *Added in Synapse 1.156.0.*
+  ##
+  ##   Example:
+  ##   1m
+  sync_online_timeout: "30s"
+  ##   How long after a user was last active that their presence is switched to "unavailable"
+  ##   (idle) while they remain connected. Must be greater than `last_active_granularity`.
+  ##
+  ##   *Added in Synapse 1.156.0.*
+  ##
+  ##   Example:
+  ##   10m
+  idle_timeout: "5m"
 
 ## Whether to require authentication to retrieve profile data (avatars, display names) of
 ## other users through the client API. Note that profile data is also available via the
@@ -1080,9 +1081,30 @@ max_event_delay_duration: "24h"
 ##   max_long_retries: 20, destination_min_retry_interval: 30s, destination_retry_multiplier: 5,
 ##   destination_max_retry_interval: 12h}
 federation:
-##   Whether to use partial-state federation joins when possible. When false, Synapse
-##   requests full room state during joins.
+  ##   Whether to use partial-state federation joins when possible. When false, Synapse
+  ##   requests full room state during joins.
   allow_partial_state: false
+  ##   Event IDs to accept even though the origin server's signature cannot be verified, for
+  ##   example because the origin reused a signing key ID for a different key and never
+  ##   published the old one. Operator-only: nothing received over federation can add to this
+  ##   list. Only applies to room versions whose event IDs are content hashes, so each ID
+  ##   pins that event's exact content; the content hash is still checked. The event is
+  ##   accepted on your say-so, not because anyone proved who wrote it. Each use is logged at
+  ##   warning level.
+  ##
+  ##   Example:
+  ##   [$1w9Ok7ddXiOwP_Vgw3PYIxwwzRlb67SCTasOGLy0GU8]
+  accept_unverifiable_event_ids:
+    # !nD4Jy1hp0We0VmIM9ubjqWLBX_uV8YlTBBPa3a_v2uk  (alias: <fill in>)
+    #   jike.moe, key ed25519:1 (rotated body, join 2026-06-28 and dependents)
+    - "$1w9Ok7ddXiOwP_Vgw3PYIxwwzRlb67SCTasOGLy0GU8"
+    - "$UnSu5OsOMO9MUJP3QEJSJX17eMr1Vd-0oPv9UXfSZ3Q"
+    - "$wPcSXTZPJSC9JRHKF2pq13jtoa1KlcN6gghA8QpR2gA"
+    - "$kYQW1u_UoNqgqyD21ZJdsHE0BShxgNaPiR7ExVP9m1E"
+    #   matrix.c3sl.ufpr.br, key ed25519:0 (retired body)
+    - "$w1MH20KLGPbrIlvpgS3n5bL-6YzItJE9Uw2S72bpOYc"
+    - "$6my-EdlnmDqq70ObIeFP9Q_oyFwtIfnv9aPOikXWv3s"
+    # END ROOM
 ##   Timeout for the federation requests.
 #  client_timeout: "60s"
 ##   Maximum delay to be used for the short retry algo.
@@ -1195,34 +1217,34 @@ federation:
 ## name: sqlite3
 ## args: {database: /path/to/homeserver.db}
 database:
-##   This option specifies the database engine to use: either `sqlite3` (for SQLite) or
-##   `psycopg2` (for PostgreSQL). If no name is specified Synapse will default to SQLite.
+  ##   This option specifies the database engine to use: either `sqlite3` (for SQLite) or
+  ##   `psycopg2` (for PostgreSQL). If no name is specified Synapse will default to SQLite.
   name: "psycopg2"
-##   Gives the maximum number of transactions to run per connection before reconnecting. 0
-##   means no limit.
-#  txn_limit: 0
-##   This option is specific to Postgres. Under the default behavior, Synapse will refuse
-##   to start if the postgres db is set to a non-C locale. You can override this behavior
-##   (which is *not* recommended) by setting `allow_unsafe_locale` to true. Note that doing
-##   so may corrupt your database. You can find more information
-##   [here](../../postgres.md#fixing-incorrect-collate-or-ctype) and
-##   [here](https://wiki.postgresql.org/wiki/Locale_data_changes).
-#  allow_unsafe_locale: false
-##   Gives options which are passed through to the database engine, except for options
-##   starting with `cp_`, which are used to configure the Twisted connection pool. For a
-##   reference to valid arguments, see:
-##   * for [sqlite](https://docs.python.org/3/library/sqlite3.html#sqlite3.connect)
-##   * for
-##   [postgres](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-PARAMKEYWORDS)
-##   * for [the connection
-##   pool](https://docs.twistedmatrix.com/en/stable/api/twisted.enterprise.adbapi.ConnectionPool.html#__init__)
+  ##   Gives the maximum number of transactions to run per connection before reconnecting. 0
+  ##   means no limit.
+  #  txn_limit: 0
+  ##   This option is specific to Postgres. Under the default behavior, Synapse will refuse
+  ##   to start if the postgres db is set to a non-C locale. You can override this behavior
+  ##   (which is *not* recommended) by setting `allow_unsafe_locale` to true. Note that doing
+  ##   so may corrupt your database. You can find more information
+  ##   [here](../../postgres.md#fixing-incorrect-collate-or-ctype) and
+  ##   [here](https://wiki.postgresql.org/wiki/Locale_data_changes).
+  #  allow_unsafe_locale: false
+  ##   Gives options which are passed through to the database engine, except for options
+  ##   starting with `cp_`, which are used to configure the Twisted connection pool. For a
+  ##   reference to valid arguments, see:
+  ##   * for [sqlite](https://docs.python.org/3/library/sqlite3.html#sqlite3.connect)
+  ##   * for
+  ##   [postgres](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-PARAMKEYWORDS)
+  ##   * for [the connection
+  ##   pool](https://docs.twistedmatrix.com/en/stable/api/twisted.enterprise.adbapi.ConnectionPool.html#__init__)
   args:
     user: sith
     password: g3nRoKLp
     dbname: sithnapse
     host: 127.0.0.1
-    cp_min: 5
-    cp_max: 10
+    cp_min: 1
+    cp_max: 3
 
 ## The `databases` option allows specifying a mapping between certain database tables and
 ## database host details, spreading the load of a single Synapse instance across multiple
@@ -1320,33 +1342,33 @@ database:
 ## `SYNAPSE_MTXDB_PATH` (or `embedded_db.path`) is a shortcut that selects the `mtxdb`
 ## engine.
 embedded_db:
-##   The embedded engine to use. `mtxdb` is the only supported value.
-##
-##   Example:
-##   mtxdb
+  ##   The embedded engine to use. `mtxdb` is the only supported value.
+  ##
+  ##   Example:
+  ##   mtxdb
   engine: "mtxdb"
-##   Path of the mtxdb data file or directory. Required whenever `engine` is set.
-##   Persistent state is never placed in a temporary directory, so there is no default.
-##
-##   Example:
-##   /var/lib/synapse/mtxdb
+  ##   Path of the mtxdb data file or directory. Required whenever `engine` is set.
+  ##   Persistent state is never placed in a temporary directory, so there is no default.
+  ##
+  ##   Example:
+  ##   /var/lib/synapse/mtxdb
   path: "/var/lib/sithnapse/mtxdb"
-##   Namespace for HAMT keys in the embedded engine. Defaults to the server name when
-##   unset. Only useful for isolating several homeservers that share one embedded-engine
-##   file; not a normal deployment concern.
-#  namespace: null
-##   How persists make embedded writes visible and durable.
-##
-##   `interval` publishes writes to other workers at the commit boundary and lets a flush
-##   coalescer group the fsyncs. A crash can lose the writes of the last flush window
-##   (about 0.5s, or 2s on a rotational disk), and a committed SQL row can then be left
-##   without its mtxdb record.
-##
-##   `always` fsyncs before a persist returns. It is the strictest mode and is slow on a
-##   spinning disk.
-##
-##   `off` never fsyncs and is for tests and diagnostics only; worker deployments reject
-##   it.
+  ##   Namespace for HAMT keys in the embedded engine. Defaults to the server name when
+  ##   unset. Only useful for isolating several homeservers that share one embedded-engine
+  ##   file; not a normal deployment concern.
+  #  namespace: null
+  ##   How persists make embedded writes visible and durable.
+  ##
+  ##   `interval` publishes writes to other workers at the commit boundary and lets a flush
+  ##   coalescer group the fsyncs. A crash can lose the writes of the last flush window
+  ##   (about 0.5s, or 2s on a rotational disk), and a committed SQL row can then be left
+  ##   without its mtxdb record.
+  ##
+  ##   `always` fsyncs before a persist returns. It is the strictest mode and is slow on a
+  ##   spinning disk.
+  ##
+  ##   `off` never fsyncs and is for tests and diagnostics only; worker deployments reject
+  ##   it.
   sync_mode: "interval"
 ##   Older spelling of `sync_mode: off`. Suppresses all durable fsyncs and reintroduces a
 ##   silent data-loss window. Not for production use.
@@ -2060,7 +2082,7 @@ media_store_path: "/var/lib/sithnapse/media_store"
 ## transports:
 ## - {type: livekit, url: 'wss://livekit.example.com', livekit_service_url: 'https://matrix-rtc.example.com/livekit/jwt'}
 matrix_rtc:
-##   A list of transport types and arguments to use for MatrixRTC connections.
+  ##   A list of transport types and arguments to use for MatrixRTC connections.
   transports:
     - type: livekit
       url: wss://call.nutra.tk
@@ -2072,16 +2094,16 @@ matrix_rtc:
 ## Example:
 ## {msc4143_enabled: true, msc4075_enabled: true}
 experimental_features:
-##   Enable [MSC4143](https://github.com/matrix-org/matrix-spec-proposals/pull/4143) to
-##   advertise the MatrixRTC transports configured under [`matrix_rtc`](#matrix_rtc).
-##   Required for Element Call.
+  ##   Enable [MSC4143](https://github.com/matrix-org/matrix-spec-proposals/pull/4143) to
+  ##   advertise the MatrixRTC transports configured under [`matrix_rtc`](#matrix_rtc).
+  ##   Required for Element Call.
   msc4143_enabled: true
-##   Enable [MSC4075](https://github.com/matrix-org/matrix-spec-proposals/pull/4075)
-##   MatrixRTC call invites and notifications.
+  ##   Enable [MSC4075](https://github.com/matrix-org/matrix-spec-proposals/pull/4075)
+  ##   MatrixRTC call invites and notifications.
   msc4075_enabled: true
-##   The maximum number of delayed events a user may have pending at once (MSC4140).
-##   Delayed events must also be enabled with
-##   [`max_event_delay_duration`](#max_event_delay_duration).
+  ##   The maximum number of delayed events a user may have pending at once (MSC4140).
+  ##   Delayed events must also be enabled with
+  ##   [`max_event_delay_duration`](#max_event_delay_duration).
   msc4140_max_delayed_events_per_user: 100
 
 ## Enable registration for new users.
@@ -2712,6 +2734,10 @@ signing_key_path: "/etc/sithnapse/matrix.example.com.signing.key"
 ##   verify_keys: {'ed25519:auto': abcdefghijklmnopqrstuvwxyzabcdefghijklmopqr}
 ## - {server_name: my_other_trusted_server.example.com}
 trusted_key_servers:
+  - server_name: unredacted.org
+  - server_name: maunium.net
+  - server_name: t2bot.io
+  - server_name: codestorm.net
   - server_name: matrix.org
 
 ## Set the following to true to disable the warning that is emitted when the
@@ -3253,15 +3279,23 @@ trusted_key_servers:
 ## Example:
 ## {enabled: false}
 stats:
-##   Set to false to disable room and user statistics. Note that doing so may cause certain
-##   features (such as the room directory) not to work correctly.
+  ##   Set to false to disable room and user statistics. Note that doing so may cause certain
+  ##   features (such as the room directory) not to work correctly.
   enabled: true
-##   Enable the authenticated `/_synapse/client/server_stats` endpoint. Requests require a
-##   server-admin access token. This is disabled by default.
-#  server_stats_endpoint_enabled: false
-##   Enable the unauthenticated `/_synapse/client/public_stats` endpoint, which exposes
-##   only the total registered user count. This is disabled by default.
-  public_user_count_enabled: true
+  ##   Enable the authenticated `/_synapse/client/server_stats` endpoint. Requests require a
+  ##   server-admin access token. This is disabled by default.
+  server_stats_endpoint_enabled: true
+  ##   Enable the unauthenticated `/_synapse/client/public_stats` endpoint, which exposes
+  ##   only aggregate counts: total registered users, known rooms, transacted federation
+  ##   peers, servers present in room state, local users and joined memberships, and a
+  ##   `database` object with event/state-event counts, PostgreSQL and embedded-engine
+  ##   on-disk sizes, plus the process's resident memory (`total_users`, `total_rooms`,
+  ##   `total_destinations`, `total_known_servers`, `database.events`,
+  ##   `database.state_events`, `database.local_users`, `database.joined_members`,
+  ##   `database.local_joined_members`, `database.postgres_bytes`, `database.mtxdb_bytes`,
+  ##   and `memory.rss_bytes`). Joined member counts are membership rows, not distinct users.
+  ##   No identifiers are exposed. This is disabled by default.
+  public_stats_enabled: true
 
 ## Use this setting to enable a room which can be used to send notices from the server to
 ## users. It is a special room which users cannot leave; notices in the room come from a
@@ -3417,7 +3451,12 @@ stats:
 ##
 ## Example:
 ## ['!foo:example.com']
-#exclude_rooms_from_presence: []
+exclude_rooms_from_presence:
+  - '!hCmiBvuYBVLcuNBsCR:codestorm.net'
+  - '!5rEAuuJ7dFQ7vVvIPU94bOoPhme75SYX18peBenN_GY'
+  - '!i5D5LLct_DYG-4hQprLzrxdbZ580U9UB6AEgFnk6rZQ'
+  - '!xWyoMAHVJnVXKSlwAg:dsn.tm.kit.edu'
+  - '!nD4Jy1hp0We0VmIM9ubjqWLBX_uV8YlTBBPa3a_v2uk'
 
 ## These settings enable and configure opentracing, which implements distributed tracing.
 ## This allows you to observe the causal chains of events across servers including
