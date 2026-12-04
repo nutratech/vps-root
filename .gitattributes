@@ -8,6 +8,7 @@ etc/nutra.env filter=git-crypt diff=git-crypt
 etc/gitea-mirror.env filter=git-crypt diff=git-crypt
 .env filter=git-crypt diff=git-crypt
 etc/nginx/conf.d/secrets.conf filter=git-crypt diff=git-crypt
+etc/nginx/certs/postgres/server.key filter=git-crypt diff=git-crypt
 etc/postgresql/**/*.conf filter=git-crypt diff=git-crypt
 etc/postgresql/**/pg_hba.conf filter=git-crypt diff=git-crypt
 etc/sudoers.d/** filter=git-crypt diff=git-crypt
