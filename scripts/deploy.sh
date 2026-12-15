@@ -71,7 +71,7 @@ show_diff() {
 
     # Diff configurations recursively
     echo "Checking configuration files..."
-    for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "var/lib/gitea/custom" "etc/unbound" "etc/livekit" "etc/dendrite"; do
+    for DIR in "etc/systemd/system" "etc/continuwuity" "etc/conduwuit" "etc/matrix-conduit" "opt/stalwart/etc" "etc/matrix-synapse" "etc/fail2ban" "etc/letsencrypt" "etc/gitea" "etc/anubis" "var/lib/gitea/custom" "etc/unbound" "etc/livekit" "etc/dendrite"; do
         if [ -d "$REPO_ROOT/$DIR" ]; then
             find "$REPO_ROOT/$DIR" -type f | while read -r FILE; do
                 REL_PATH="${FILE#$REPO_ROOT/$DIR/}"
@@ -202,6 +202,19 @@ done
 
 echo "Deploying for environment: $ENV"
 [ -n "$NGINX_ONLY" ] && echo "Mode: Nginx Configuration Only"
+
+# The production Git Nginx config routes browser traffic through Anubis.
+# Bring its service up before reloading Nginx so a missing package cannot
+# leave the public Git UI pointing at a dead upstream.
+if [ "$ENV" = "prod" ]; then
+    if ! command -v anubis >/dev/null 2>&1 || ! systemctl cat anubis@gitea.service >/dev/null 2>&1; then
+        echo "ERROR: Install the Anubis native package (including anubis@.service) before deploying prod Nginx."
+        exit 1
+    fi
+    sudo install -D -m 0644 "$REPO_ROOT/etc/anubis/gitea.env" /etc/anubis/gitea.env
+    sudo systemctl enable anubis@gitea.service
+    sudo systemctl restart anubis@gitea.service
+fi
 
 # Always show diff before installing
 show_diff "$ENV"

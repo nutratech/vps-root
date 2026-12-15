@@ -110,6 +110,7 @@ endif
 		etc/matrix-synapse/**/*.yaml \
 		etc/gitweb.conf \
 		etc/gitea \
+		etc/anubis \
 		var/lib/gitea/custom \
 		etc/unbound \
 		etc/livekit \
