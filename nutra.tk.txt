@@ -84,7 +84,12 @@ nutra.tk.	1	IN	MX	10 mail.nutra.tk.
 
 ;; SRV Records
 _imaps._tcp.nutra.tk.	1	IN	SRV	0 1 993 mail.nutra.tk.
+_matrix-fed._tcp.nutra.tk.	1	IN	SRV	10 0 443 matrix.nutra.tk.
 _matrix._tcp.nutra.tk.	1	IN	SRV	10 0 443 matrix.nutra.tk.
+_matrix-fed._tcp.den.nutra.tk.	1	IN	SRV	10 0 443 den.nutra.tk.
+_matrix._tcp.den.nutra.tk.	1	IN	SRV	10 0 443 den.nutra.tk.
+_matrix-fed._tcp.sith.nutra.tk.	1	IN	SRV	10 0 443 sith.nutra.tk.
+_matrix._tcp.sith.nutra.tk.	1	IN	SRV	10 0 443 sith.nutra.tk.
 _submissions._tcp.nutra.tk.	1	IN	SRV	0 1 465 mail.nutra.tk.
 _submission._tcp.nutra.tk.	1	IN	SRV	0 1 587 mail.nutra.tk.
 
