@@ -1,107 +1,92 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-# Default fallback version if auto-detection fails
-FALLBACK_VERSION="v1.12.9"
-REPO_OWNER="element-hq"
-
-# Try to get the latest version from GitHub API
-echo "Fetching latest version tag from GitHub ($REPO_OWNER)..."
-LATEST_TAG=$(curl -s "https://api.github.com/repos/$REPO_OWNER/element-web/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-
-if [ -n "$LATEST_TAG" ]; then
-    VERSION="$LATEST_TAG"
-    echo "Detected latest version: $VERSION"
-else
-    echo "Failed to fetch latest version (likely API rate limit or network issue)."
-    # If user provided an argument, use it; otherwise use fallback
-    if [ -n "$1" ]; then
-        VERSION="$1"
-        echo "Using provided version: $VERSION"
-    else
-        VERSION="$FALLBACK_VERSION"
-        echo "Using fallback default version: $VERSION"
-    fi
+# Installs an Element Web release from our own fork. Usage: update_element.sh [TAG]
+if [ "$EUID" -ne 0 ]; then
+    exec sudo bash "${BASH_SOURCE[0]}" "$@"
 fi
 
-# Override if argument is provided explicitly (even if fetch succeeded, maybe user wants specific version)
-if [ -n "$1" ]; then
-    VERSION="$1"
-fi
+REPO="Wombat-Foundation/element-web"
 
 DEST="/var/www/element"
-BACKUP_ROOT="/var/www/element_backups"
+STAGING_DIR="${DEST}_staging"
+OLD_DIR="${DEST}_old"
+LOCK_FILE="/run/element-update.lock"
+TMP_DIR=""
 
-# Always prune old backups, even when no update is needed.
-prune_backups() {
-    sudo mkdir -p "$BACKUP_ROOT"
-    mapfile -t backups < <(sudo find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n)
-    if ((${#backups[@]} > 1)); then
-        for backup in "${backups[@]:0:${#backups[@]}-1}"; do
-            sudo rm -rf -- "${BACKUP_ROOT:?}/$backup"
-        done
-    fi
-}
-
-prune_backups
-
-if [ -f "$DEST/.version" ]; then
-    CURRENT_VERSION=$(cat "$DEST/.version")
-    if [ "$CURRENT_VERSION" == "$VERSION" ]; then
-        echo "Element Web is already up-to-date ($VERSION). Exiting."
-        exit 0
-    fi
-fi
-
-URL="https://github.com/$REPO_OWNER/element-web/releases/download/$VERSION/element-$VERSION.tar.gz"
-TMP_DIR=$(mktemp -d)
-BACKUP_DIR="/var/www/element_backups/$(date +%s)"
-
-echo "Updating Element Web to $VERSION..."
-echo "Download URL: $URL"
-
-# Download
-echo "Downloading..."
-curl -L -o "$TMP_DIR/element.tar.gz" "$URL"
-
-# Verify download
-if [ ! -s "$TMP_DIR/element.tar.gz" ]; then
-    echo "Download failed or file is empty."
-    echo "URL tried: $URL"
-    rm -rf "$TMP_DIR"
+# Only one update at a time
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+    echo "Another Element update is running. Exiting."
     exit 1
 fi
 
-# Extract to a staging directory
-STAGING_DIR="${DEST}_staging"
-echo "Extracting to staging directory ($STAGING_DIR)..."
-sudo rm -rf "$STAGING_DIR"
-sudo mkdir -p "$STAGING_DIR"
-sudo tar -xzf "$TMP_DIR/element.tar.gz" --strip-components=1 -C "$STAGING_DIR"
+# Put the current version back if an update stopped halfway through the swap
+restore() {
+    if [ ! -e "$DEST" ] && [ -d "$OLD_DIR" ]; then
+        echo "$DEST is missing. Restoring it..."
+        mv "$OLD_DIR" "$DEST"
+    fi
+}
 
-# Copy all config files from current installation if it exists
-if [ -d "$DEST" ]; then
-    echo "Copying config files (config*.json) from current installation..."
-    sudo find "$DEST" -maxdepth 1 -name "config*.json" -exec cp {} "$STAGING_DIR/" \;
+cleanup() {
+    [ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"
+    restore
+}
+trap cleanup EXIT
+
+# The trap doesn't run after a power cut or SIGKILL, so check here as well
+restore
+
+# Newest published release, or the version given as an argument
+VERSION="${1:-}"
+if [ -z "$VERSION" ]; then
+    echo "Looking up the latest release of $REPO..."
+    if ! VERSION=$(curl -fsS --connect-timeout 10 --max-time 30 \
+        "https://api.github.com/repos/$REPO/releases/latest" | jq -er '.tag_name'); then
+        echo "No release found. Leaving Element as it is."
+        exit 1
+    fi
+fi
+if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]; then
+    echo "Unexpected version: '$VERSION'. Leaving Element as it is."
+    exit 1
 fi
 
-# Set permissions on staging
-echo "Setting permissions..."
-sudo chown -R www-data:www-data "$STAGING_DIR"
-sudo chmod -R 755 "$STAGING_DIR"
-
-# Atomically swap and backup
-echo "Backing up existing installation and swapping in new version..."
-sudo mkdir -p /var/www/element_backups
-if [ -d "$DEST" ]; then
-    sudo mv "$DEST" "$BACKUP_DIR"
+if [ -f "$DEST/.version" ] && [ "$(cat "$DEST/.version")" == "$VERSION" ]; then
+    echo "Element is already up-to-date ($VERSION). Exiting."
+    exit 0
 fi
-sudo mv "$STAGING_DIR" "$DEST"
 
-# Write version file
-echo "$VERSION" | sudo tee "$DEST/.version" >/dev/null
+URL="https://github.com/$REPO/releases/download/$VERSION/element-$VERSION.tar.gz"
+echo "Updating Element to $VERSION from $URL..."
+TMP_DIR=$(mktemp -d)
+curl -fsSL --connect-timeout 10 --max-time 300 -o "$TMP_DIR/element.tar.gz" "$URL"
 
-# Cleanup
-rm -rf "$TMP_DIR"
+# Prepare the new version next to the current one
+rm -rf "$STAGING_DIR"
+mkdir -p "$STAGING_DIR"
+tar -xzf "$TMP_DIR/element.tar.gz" --strip-components=1 -C "$STAGING_DIR"
+if [ ! -s "$STAGING_DIR/index.html" ]; then
+    echo "The release has no index.html. Leaving Element as it is."
+    exit 1
+fi
+# Keep our config.json, and any config.<domain>.json. The sample comes with the release.
+for config in "$DEST"/config*.json; do
+    if [ -f "$config" ] && [ "${config##*/}" != "config.sample.json" ]; then
+        cp "$config" "$STAGING_DIR/"
+    fi
+done
+echo "$VERSION" >"$STAGING_DIR/.version"
+# The web server only needs to read these files
+chown -R root:www-data "$STAGING_DIR"
+chmod -R a-x,u=rwX,go=rX "$STAGING_DIR"
 
-echo "Update complete! Element Web is now at $VERSION."
+# Swap it in
+rm -rf "$OLD_DIR"
+if [ -d "$DEST" ]; then
+    mv "$DEST" "$OLD_DIR"
+fi
+mv "$STAGING_DIR" "$DEST"
+rm -rf "$OLD_DIR"
+echo "Update complete! Element is now at $VERSION."
