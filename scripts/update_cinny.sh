@@ -1,107 +1,83 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-# Default fallback version if auto-detection fails
-FALLBACK_VERSION="v4.10.2"
-REPO="cinnyapp/cinny"
-
-# Try to get the latest version from GitHub API
-echo "Fetching latest version tag from GitHub ($REPO)..."
-LATEST_TAG=$(curl -s "https://api.github.com/repos/$REPO/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-
-if [ -n "$LATEST_TAG" ]; then
-    VERSION="$LATEST_TAG"
-    echo "Detected latest version: $VERSION"
-else
-    echo "Failed to fetch latest version (likely API rate limit or network issue)."
-    # If user provided an argument, use it; otherwise use fallback
-    if [ -n "$1" ]; then
-        VERSION="$1"
-        echo "Using provided version: $VERSION"
-    else
-        VERSION="$FALLBACK_VERSION"
-        echo "Using fallback default version: $VERSION"
-    fi
-fi
-
-# Override if argument is provided explicitly
-if [ -n "$1" ]; then
-    VERSION="$1"
-fi
+# Installs a Cinny release from our own fork. Usage: update_cinny.sh [TAG]
+FORGE="https://git.nutra.tk"
+REPO="wombat-foundation/cinny"
 
 DEST="/var/www/cinny"
+STAGING_DIR="${DEST}_staging"
 BACKUP_ROOT="/var/www/cinny_backups"
+BACKUP_DIR="$BACKUP_ROOT/$(date +%s)"
+TMP_DIR=""
 
-# Always prune old backups, even when no update is needed.
-prune_backups() {
-    sudo mkdir -p "$BACKUP_ROOT"
-    mapfile -t backups < <(sudo find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n)
-    if ((${#backups[@]} > 1)); then
-        for backup in "${backups[@]:0:${#backups[@]}-1}"; do
-            sudo rm -rf -- "${BACKUP_ROOT:?}/$backup"
-        done
-    fi
-}
-
-prune_backups
-
-if [ -f "$DEST/.version" ]; then
-    CURRENT_VERSION=$(cat "$DEST/.version")
-    if [ "$CURRENT_VERSION" == "$VERSION" ]; then
-        echo "Cinny is already up-to-date ($VERSION). Exiting."
-        exit 0
-    fi
-fi
-
-URL="https://github.com/$REPO/releases/download/$VERSION/cinny-$VERSION.tar.gz"
-TMP_DIR=$(mktemp -d)
-BACKUP_DIR="/var/www/cinny_backups/$(date +%s)"
-
-echo "Updating Cinny to $VERSION..."
-echo "Download URL: $URL"
-
-# Download
-echo "Downloading..."
-curl -L -o "$TMP_DIR/cinny.tar.gz" "$URL"
-
-# Verify download
-if [ ! -s "$TMP_DIR/cinny.tar.gz" ]; then
-    echo "Download failed or file is empty."
-    echo "URL tried: $URL"
-    rm -rf "$TMP_DIR"
+# Only one update at a time. The lock is on this script, so it leaves no file.
+exec 9<"${BASH_SOURCE[0]}"
+if ! flock -n 9; then
+    echo "Another Cinny update is running. Exiting."
     exit 1
 fi
 
-# Extract to a staging directory
-STAGING_DIR="${DEST}_staging"
-echo "Extracting to staging directory ($STAGING_DIR)..."
+cleanup() {
+    [ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"
+    # Put the previous version back if we stopped halfway through the swap.
+    if [ ! -e "$DEST" ] && [ -d "$BACKUP_DIR" ]; then
+        echo "Update failed. Restoring the previous version..."
+        sudo mv "$BACKUP_DIR" "$DEST"
+    fi
+}
+trap cleanup EXIT
+
+# Newest published release, or the version given as an argument.
+VERSION="${1:-}"
+if [ -z "$VERSION" ]; then
+    echo "Looking up the latest release of $FORGE/$REPO..."
+    if ! VERSION=$(curl -fsS "$FORGE/api/v1/repos/$REPO/releases/latest" | jq -er '.tag_name'); then
+        echo "No release found. Leaving Cinny as it is."
+        exit 1
+    fi
+fi
+if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]; then
+    echo "Unexpected version: '$VERSION'. Leaving Cinny as it is."
+    exit 1
+fi
+
+if [ -f "$DEST/.version" ] && [ "$(cat "$DEST/.version")" == "$VERSION" ]; then
+    echo "Cinny is already up-to-date ($VERSION). Exiting."
+    exit 0
+fi
+
+URL="$FORGE/$REPO/releases/download/$VERSION/cinny-$VERSION.tar.gz"
+echo "Updating Cinny to $VERSION from $URL..."
+TMP_DIR=$(mktemp -d)
+curl -fsSL -o "$TMP_DIR/cinny.tar.gz" "$URL"
+
+# Prepare the new version next to the current one
 sudo rm -rf "$STAGING_DIR"
 sudo mkdir -p "$STAGING_DIR"
 sudo tar -xzf "$TMP_DIR/cinny.tar.gz" --strip-components=1 -C "$STAGING_DIR"
-
-# Copy config from current installation if it exists
-if [ -d "$DEST" ] && [ -f "$DEST/config.json" ]; then
-    echo "Copying config.json from current installation..."
+if [ ! -s "$STAGING_DIR/index.html" ]; then
+    echo "The release has no index.html. Leaving Cinny as it is."
+    exit 1
+fi
+if [ -f "$DEST/config.json" ]; then
     sudo cp "$DEST/config.json" "$STAGING_DIR/config.json"
 fi
-
-# Set permissions on staging
-echo "Setting permissions..."
+echo "$VERSION" | sudo tee "$STAGING_DIR/.version" >/dev/null
 sudo chown -R www-data:www-data "$STAGING_DIR"
 sudo chmod -R 755 "$STAGING_DIR"
 
-# Atomically swap and backup
-echo "Backing up existing installation and swapping in new version..."
-sudo mkdir -p /var/www/cinny_backups
+# Swap it in, and keep the previous version as a backup
+sudo mkdir -p "$BACKUP_ROOT"
 if [ -d "$DEST" ]; then
     sudo mv "$DEST" "$BACKUP_DIR"
 fi
 sudo mv "$STAGING_DIR" "$DEST"
-
-# Write version file
-echo "$VERSION" | sudo tee "$DEST/.version" >/dev/null
-
-# Cleanup
-rm -rf "$TMP_DIR"
-
 echo "Update complete! Cinny is now at $VERSION."
+
+# Keep only the newest backup, now that the update has worked
+mapfile -t backups < <(sudo find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n)
+while ((${#backups[@]} > 1)); do
+    sudo rm -rf -- "${BACKUP_ROOT:?}/${backups[0]}"
+    backups=("${backups[@]:1}")
+done
