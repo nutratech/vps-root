@@ -11,7 +11,7 @@ REPO="wombat-foundation/cinny"
 
 DEST="/var/www/cinny"
 STAGING_DIR="${DEST}_staging"
-BACKUP_ROOT="/var/www/cinny_backups"
+OLD_DIR="${DEST}_old"
 LOCK_FILE="/run/cinny-update.lock"
 TMP_DIR=""
 
@@ -22,33 +22,22 @@ if ! flock -n 9; then
     exit 1
 fi
 
-# Our backups, oldest first. They are named after the time they were made.
-list_backups() {
-    find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
-        -regex '.*/[0-9]{10}' -printf '%f\n' | sort -n
-}
-
-# Put the previous version back if an update stopped halfway through the swap
-restore_backup() {
-    local newest
-    if [ -e "$DEST" ] || [ ! -d "$BACKUP_ROOT" ]; then
-        return
-    fi
-    newest=$(list_backups | tail -1)
-    if [ -n "$newest" ]; then
-        echo "$DEST is missing. Restoring the previous version..."
-        mv "$BACKUP_ROOT/$newest" "$DEST"
+# Put the current version back if an update stopped halfway through the swap
+restore() {
+    if [ ! -e "$DEST" ] && [ -d "$OLD_DIR" ]; then
+        echo "$DEST is missing. Restoring it..."
+        mv "$OLD_DIR" "$DEST"
     fi
 }
 
 cleanup() {
     [ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"
-    restore_backup
+    restore
 }
 trap cleanup EXIT
 
 # The trap doesn't run after a power cut or SIGKILL, so check here as well
-restore_backup
+restore
 
 # Newest published release, or the version given as an argument
 VERSION="${1:-}"
@@ -91,15 +80,11 @@ echo "$VERSION" >"$STAGING_DIR/.version"
 chown -R root:www-data "$STAGING_DIR"
 chmod -R a-x,u=rwX,go=rX "$STAGING_DIR"
 
-# Swap it in, and keep the previous version as a backup
-mkdir -p "$BACKUP_ROOT"
+# Swap it in
+rm -rf "$OLD_DIR"
 if [ -d "$DEST" ]; then
-    mv "$DEST" "$BACKUP_ROOT/$(date +%s)"
+    mv "$DEST" "$OLD_DIR"
 fi
 mv "$STAGING_DIR" "$DEST"
+rm -rf "$OLD_DIR"
 echo "Update complete! Cinny is now at $VERSION."
-
-# Keep only the newest backup, now that the update has worked
-list_backups | head -n -1 | while read -r backup; do
-    rm -rf -- "${BACKUP_ROOT:?}/$backup"
-done
